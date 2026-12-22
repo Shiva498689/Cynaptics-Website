@@ -340,11 +340,11 @@ export const INDUCTIONS: (typeof inductions.$inferInsert)[] = [
 
 /** Names and photos are still to come from the club, so these places are left open. */
 export const MEMBERS: (typeof members.$inferInsert)[] = [
-  { slug: "head", role: "Head", name: "Yash Bhamare", linkedin: "https://www.linkedin.com/in/yashbhamare123", github: "https://github.com/YashBhamare123", position: 1 },
-  { slug: "co-head", role: "Co-Head", name: "Satyam Ashtikar", linkedin: "https://www.linkedin.com/in/satyam-ashtikar", github: "https://github.com/CoderSATTY", position: 2 },
-  { slug: "projects-head", role: "Projects Head", name: "Ayush Singh Rana", linkedin: "https://www.linkedin.com/in/ayush-singh-rana42", github: "https://github.com/ASR-CuriousOne", position: 3 },
-  { slug: "events-head", role: "Events Head", name: "Rudra Chitkara", linkedin: "https://www.linkedin.com/in/rudra-chitkara", position: 4 },
-  { slug: "content-head", role: "Content Head", name: "Charmee Thakkar", position: 5 },
+  { slug: "head", role: "Head", name: "Yash Bhamare", photo: "/photos/core/yash-bhamare.webp", linkedin: "https://www.linkedin.com/in/yashbhamare123", github: "https://github.com/YashBhamare123", position: 1 },
+  { slug: "co-head", role: "Co-Head", name: "Satyam Ashtikar", photo: "/photos/core/satyam-ashtikar.webp", linkedin: "https://www.linkedin.com/in/satyam-ashtikar", github: "https://github.com/CoderSATTY", position: 2 },
+  { slug: "projects-head", role: "Projects Head", name: "Ayush Singh Rana", photo: "/photos/core/ayush-singh-rana.webp", linkedin: "https://www.linkedin.com/in/ayush-singh-rana42", github: "https://github.com/ASR-CuriousOne", position: 3 },
+  { slug: "events-head", role: "Events Head", name: "Rudra Chitkara", photo: "/photos/core/rudra-chitkara.webp", linkedin: "https://www.linkedin.com/in/rudra-chitkara", position: 4 },
+  { slug: "content-head", role: "Content Head", name: "Charmee Thakkar", photo: "/photos/core/charmee-thakkar.webp", linkedin: "https://www.linkedin.com/in/charmee-thakkar-713a42377", position: 5 },
   // Open places until the member list arrives: fill in name, photo, linkedin and github.
   ...Array.from({ length: 8 }, (_, i) => ({ slug: `member-${i + 1}`, role: "Member", team: "member" as const, position: 10 + i })),
 ];
