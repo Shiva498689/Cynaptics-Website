@@ -25,7 +25,7 @@ export default async function Induction() {
             <Link href={open ? `/induction/${open.slug}` : "/login"} className="button">{open ? "Sign in and open the challenge" : "Sign in with your institute account"}</Link>
           </p>
           <p className="mt-6 flex flex-wrap gap-x-7 gap-y-2 font-semibold underline underline-offset-4">
-            {open ? open.links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>) : <><a href={instagram.href}>Follow us on Instagram</a><Link href="/roadmaps">Prepare with the roadmap</Link></>}
+            {open ? open.links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>) : <><a href={instagram.href}>Follow us on Instagram</a><Link href="/roadmap">Prepare with the roadmap</Link></>}
           </p>
         </div>
       </section>

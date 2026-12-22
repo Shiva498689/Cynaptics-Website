@@ -4,7 +4,7 @@ import type { Link as LinkItem } from "@/db/schema";
 export function PageIntro({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="shell grid gap-6 pt-16 pb-14 md:pt-24 md:pb-20 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16">
-      <h1 className="text-display">{title}</h1>
+      <h1 className="display text-display">{title}</h1>
       <div className="max-w-[56ch] text-lead text-muted">{children}</div>
     </div>
   );

@@ -2,10 +2,12 @@ import "server-only";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { hasDb } from "@/db";
 import { auth, isCollege } from "./auth";
 
 /** The signed-in student, or nothing. */
 export const getUser = cache(async () => {
+  if (!hasDb) return;
   const session = await auth.api.getSession({ headers: await headers() });
   return session && isCollege(session.user) ? session.user : undefined;
 });

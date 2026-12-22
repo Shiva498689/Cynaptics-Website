@@ -1,15 +1,22 @@
 /* The Hall of Fame: a lit navy cabinet, ray-traced with its trophies in it (scripts/render-shelf.py).
    It takes the whole screen under the title bar; whatever its shape leaves over is the same navy. */
-:has(.hall) > .site-header { background: var(--color-blue); border-color: rgb(14 27 58 / 0.25); }
+:has(.hall) > .site-header { --bar: var(--color-blue); border-color: rgb(14 27 58 / 0.25); }
 .hall { --room: calc(100svh - 4.5rem - 1px); display: grid; place-items: center; min-height: var(--room); background: #0b1020; overflow-x: clip; }
 .hall-cabinet { position: relative; isolation: isolate; container-type: inline-size; width: min(100vw, var(--room) * var(--aspect)); aspect-ratio: var(--aspect); }
-/* HALL on the left and FAME on the right, in whatever width the cabinet leaves free; none on
-   screens it fills from side to side. */
+/* A panel on the left and the right, in whatever width the cabinet leaves free; none on
+   screens it fills from side to side. Its brass lines up with the cabinet's own. */
 .hall { --side: calc((100vw - var(--room) * 1.8808) / 2); position: relative; }
-.hall-word { position: absolute; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; width: var(--side); color: var(--color-blue); }
-.hall-word ~ .hall-word { left: auto; right: 0; }
-.hall-word svg { width: min(56%, 11svh); }
-@media (max-aspect-ratio: 1/1) { .hall-word { display: none; } }
+.hall-side { position: absolute; top: 0; bottom: 0; left: 0; width: max(0px, var(--side)); container-type: size; }
+.hall-side ~ .hall-side { left: auto; right: 0; }
+.hall-panel { --cut: min(26cqw, 2.5rem); display: none; position: absolute; inset: 2.35cqh max(0.75rem, (100cqw - 12rem) / 2) 1.65cqh; place-items: center; }
+.hall-panel, .hall-panel::before { clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
+.hall-panel { background: #b98a40; }
+/* The board inside the brass line, lit from above like the boxes. */
+.hall-panel::before { content: ""; position: absolute; inset: 2px; background: radial-gradient(90% 46% at 50% 0, rgb(190 134 66 / 0.42), rgb(190 134 66 / 0.12) 55%, transparent) #10172b; }
+.hall-panel svg { position: relative; width: 74%; height: 86%; }
+.hall-stem { stroke: #c99a4b; stroke-width: 2.5; stroke-linecap: round; }
+@container (width >= 4.5rem) { .hall-panel { display: grid; } }
+@media (max-aspect-ratio: 1/1) { .hall-side { display: none; } }
 
 .hall-shelf { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 /* Rendered apart but in the same light, so only its trophy differs; soft edges hide the join.

@@ -1,0 +1,15 @@
+# What `vercel` must not upload from this folder
+node_modules
+.node_modules_broken
+.next
+dist
+.env*
+.data
+.archive-vite
+.unused-assets
+.claude
+.vscode
+.idea
+Cynaptics_Hall_of_Fame.md
+*_files
+*.log

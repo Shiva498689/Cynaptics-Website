@@ -183,8 +183,8 @@ export function Story({ stops }: { stops: TourStop[] }) {
       place(below, { top: centre.y + WORD_H * unit + (small ? 28 : 42) });
 
       // The logo and the name side by side, as tall as each other.
-      const from = small ? margin : W * 0.53;
-      const column = small ? W - 2 * margin : from - margin - W * 0.032;
+      const from = small ? margin : W * 0.44;
+      const column = small ? W - 2 * margin : from - margin - W * 0.024;
       const beside = WORD_H * LOGO + 2;
       const little = whole(Math.min(column, small ? 420 : column) / (long + beside));
       const block = WORD_H * little;
@@ -200,7 +200,7 @@ export function Story({ stops }: { stops: TourStop[] }) {
       const w = small ? W - 2 * margin : W * 0.965 - from;
       const y0 = small ? top + block + gap + line.offsetHeight + 22 : HEADER + 24;
       const room = H - y0 - (small ? 20 : 40);
-      const h = Math.min(room, small ? w * 1.35 : Math.max(w * 0.76, 500));
+      const h = Math.min(room, small ? w * 1.35 : Math.max(w * 0.655, 500));
       place(win, { left: from, top: small ? y0 : y0 + (room - h) / 2, width: w, height: h });
 
       // The two pictures: right of their words, or under them on small screens.

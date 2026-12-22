@@ -29,10 +29,9 @@ export function SiteHeader() {
 
         <nav aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center gap-6 min-[96rem]:gap-7">
-            {items.map((item, i) => (
+            {items.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} className="nav-link">
-                  <span className="hidden min-[104rem]:inline" aria-hidden="true">[{String(i + 1).padStart(2, "0")}] </span>
                   {item.label}
                 </Link>
               </li>
@@ -53,7 +52,7 @@ export function SiteHeader() {
           <ul className="shell py-4">
             {NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} onClick={() => setOpen(false)} aria-current={isCurrent(item.href) ? "page" : undefined} className="block py-3 text-xl aria-[current=page]:font-semibold">
+                <Link href={item.href} onClick={() => setOpen(false)} aria-current={isCurrent(item.href) ? "page" : undefined} className="-mx-3 block px-3 py-3 text-xl aria-[current=page]:font-semibold">
                   {item.label}
                 </Link>
               </li>

@@ -56,9 +56,12 @@
   &:hover { background: var(--color-blue); color: #0e1b3a; }
 }
 @utility nav-link {
-  display: block; padding-block: 0.5rem; border-bottom: 1px solid transparent; font: 500 0.75rem/1.5 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
-  transition: border-color 150ms;
-  &:hover, &[aria-current="page"] { border-color: currentColor; }
+  display: block; padding-block: 0.5rem; font: 500 0.75rem/1.5 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  padding-inline: 0.625rem; margin-inline: -0.625rem; position: relative;
+  &::after { content: ""; position: absolute; inset: auto 0.625rem 0; height: 1px; }
+  &[aria-current="page"]:not(:hover)::after { background: currentColor; }
+  /* The bar's own two colours, swapped. */
+  &:hover { background: var(--color-ink); color: var(--bar); }
 }
 /* The page's fine square grid, as on the opening screen. */
 @utility grid-lines {
@@ -69,10 +72,13 @@
 .dark { --color-paper: #0e1b3a; --color-panel: #1a2849; --color-line: #33436a; --color-deep: #3fa9f5; --color-muted: #b3c3dd; --color-ink: #ffffff; color: var(--color-ink); color-scheme: dark; }
 /* The terminal is the one black surface. */
 .terminal { --color-paper: #0a0a0b; --color-line: #2a2a2d; --color-muted: #a6a6ad; --color-ink: #f5f5f6; color: var(--color-ink); color-scheme: dark; }
-.site-header { background: var(--color-paper); border-bottom: 1px solid var(--color-line); }
+.site-header { --bar: var(--color-paper); background: var(--bar); border-bottom: 1px solid var(--color-line); }
+.site-header .button { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.site-header .button:hover { background: var(--bar); color: var(--color-ink); }
+#mobile-menu a:hover { background: var(--color-ink); color: var(--color-paper); }
 /* The opening shot runs edge to edge, so its title bar does too. */
 /* The home page is blue from the first screen to the core team. */
-:has(.story) > .site-header { background: var(--color-blue); border-color: rgb(14 27 58 / 0.25); }
+:has(.story) > .site-header { --bar: var(--color-blue); border-color: rgb(14 27 58 / 0.25); }
 :has(.story) > .site-header > .shell { max-width: none; }
 
 /* Home page shot. Without scripting, or with reduced motion, only the finished
@@ -154,6 +160,13 @@
 .rangoli .rangoli-white { fill: #ffffff; }
 @media (max-width: 77rem) { .rangoli { display: none; } }
 
+/* A border down both sides of the page, like the edge of a sari: a woven band, with two
+   half mandalas and a lotus between them, then a rest. "round" fits whole motifs into any height. */
+.edged { --edge: clamp(2.5rem, 4.7vw, 6rem); position: relative; }
+.edged::before, .edged::after { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: var(--edge); background: #0e1b3a; pointer-events: none; mask: url("/about-border.svg") 0 0 / 100% calc(var(--edge) * 5.7) no-repeat round; }
+.edged::after { inset: 0 0 0 auto; transform: scaleX(-1); }
+@media (max-width: 63.99rem) { .edged::before, .edged::after { display: none; } }
+
 /* A statement the session prints larger than the rest. */
 .session-row[data-big] { height: auto; font-size: 1.9em; font-weight: 700; line-height: 1.7; letter-spacing: -0.04em; }
 .session-row[data-big] span[data-output] { opacity: 1; }
@@ -203,6 +216,49 @@
 
 /* The group photo that opens the About page: all of it, never larger than the file itself. */
 .about-photo { width: 100%; max-width: 1280px; height: auto; margin-inline: auto; border-radius: 14px; }
+
+/* Projects: white and blue bands in turn. */
+.project { border-top: 1px solid var(--color-line); }
+.project:nth-child(even) { background: var(--color-blue); border-color: transparent; }
+.project:nth-child(even) .link { text-decoration-color: currentColor; }
+.project:nth-child(even) .link:hover { text-decoration-thickness: 3px; }
+.project-picture { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 2px solid var(--color-ink); border-radius: 14px; background: var(--color-panel); }
+
+/* The roadmap: one straight line from left to right, with boxes above and below it in turn.
+   Nine columns; every box spans two, so neighbours overlap by one and each stop sits mid-box. */
+/* The heading and the whole map share one screen under the title bar, with even space between. */
+.map-screen { display: flex; flex-direction: column; justify-content: space-evenly; gap: 1.5rem; min-height: calc(100svh - 4.5rem - 1px); padding-block: 1rem; }
+.map-scroll { overflow-x: auto; scrollbar-color: var(--color-ink) transparent; }
+.map { display: grid; --stem: clamp(3rem, 8.5svh, 5.5rem); min-width: 80rem; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
+.map li { position: relative; grid-row: 1; }
+.map li:nth-child(even) { grid-row: 2; }
+/* The line is drawn piece by piece: each stop brings the stretch that leads to it. */
+.map li:not(.map-note)::before { content: ""; position: absolute; bottom: -2px; right: 50%; width: 50%; height: 4px; background: var(--color-ink); }
+.map li:nth-child(even):not(.map-note)::before { bottom: auto; top: -2px; }
+.map li:first-child::before { width: 100vw; }
+.map li:has([data-option])::before { background: repeating-linear-gradient(90deg, var(--color-ink) 0 8px, transparent 8px 16px); }
+.map-step { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: 100%; padding: 0 0.5rem var(--stem); }
+.map li:nth-child(even) .map-step { flex-direction: column-reverse; padding: var(--stem) 0.5rem 0; }
+/* From the box to its stop. */
+.map-step::after { content: ""; position: absolute; left: calc(50% - 1.5px); bottom: 0; width: 3px; height: var(--stem); background: var(--color-ink); }
+.map li:nth-child(even) .map-step::after { bottom: auto; top: 0; }
+.map-box { display: grid; gap: 0.2rem; padding: 1rem 0.95rem; border: 3px solid var(--color-ink); border-radius: 12px; background: var(--color-paper); text-align: left; line-height: 1.3; transition: background 150ms, color 150ms; }
+.map-box b { font-size: 1.25rem; font-weight: 600; }
+.map-dot { position: absolute; z-index: 1; left: calc(50% - 1.5rem); bottom: -1.5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border: 3px solid var(--color-ink); border-radius: 50%; background: var(--color-paper); font: 700 1.25rem/1 var(--font-mono); transition: background 150ms, color 150ms; }
+.map li:nth-child(even) .map-dot { bottom: auto; top: -1.5rem; }
+.map-step[aria-pressed="true"] :is(.map-box, .map-dot) { background: var(--color-ink); color: var(--color-paper); }
+.map-step:hover .map-dot { box-shadow: 0 0 0 5px var(--color-paper); }
+.map-note { grid-column: 9; align-self: end; padding: 0 0 2.75rem 0.9rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.map-box span { min-height: 2.7em; font-size: clamp(0.9375rem, 1.1vw, 1.0625rem); line-height: 1.35; }
+@media (prefers-reduced-motion: no-preference) {
+  .map { animation: unroll 1.4s cubic-bezier(0.77, 0, 0.175, 1) both; }
+  @keyframes unroll { from { clip-path: inset(0 100% 0 -100vw); } to { clip-path: inset(0 0 0 -100vw); } }
+}
+.guide-steps { counter-reset: step; }
+.guide-steps li { position: relative; padding: 0 0 1.5rem 3.5rem; counter-increment: step; }
+.guide-steps li::before { content: counter(step); position: absolute; left: 0; top: -0.1rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2px solid var(--color-ink); border-radius: 50%; font: 700 1rem/1 var(--font-mono); background: var(--color-paper); }
+.guide-steps li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.125rem - 1px); top: 2.15rem; bottom: 0.1rem; width: 2px; background: var(--color-ink); }
+.guide-steps p { max-width: 60ch; }
 
 /* A labelled field in a form. */
 .field { display: grid; align-content: start; gap: 0.4rem; font-weight: 500; }

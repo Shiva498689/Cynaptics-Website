@@ -4,7 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, hasDb } from "@/db";
 import { accounts, rateLimits, sessions, users, verifications } from "@/db/schema";
 
 /** The only Google accounts that may sign in: those the institute gives out. */
@@ -13,8 +13,8 @@ export const isCollege = (user: { email: string; emailVerified: boolean }) => us
 
 const { GOOGLE_CLIENT_ID = "", GOOGLE_CLIENT_SECRET = "", AUTH_HOSTS = "localhost:5173" } = process.env;
 const hosts = AUTH_HOSTS.split(",").map((h) => h.trim());
-/** False until the Google keys are filled in (see .env.example). */
-export const canSignIn = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+/** False until there is a database and the Google keys are filled in (see .env.example). */
+export const canSignIn = Boolean(hasDb && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 
 const refuse = () => new APIError("FORBIDDEN", { message: "Only institute accounts can sign in", code: "NOT_COLLEGE" });
 /** Google's own keys to the account are never used after signing in, so they are not kept. */

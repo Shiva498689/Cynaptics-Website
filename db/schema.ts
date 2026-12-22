@@ -50,6 +50,8 @@ export const projects = pgTable("projects", {
   context: text().notNull(),
   summary: text().notNull(),
   outcome: text(),
+  photo: text(),
+  photoAlt: text("photo_alt"),
   topics: text().array().notNull().default(sql`'{}'::text[]`),
   links: jsonb().$type<Link[]>().notNull().default([]),
   featured: boolean().notNull().default(false),

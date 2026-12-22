@@ -1,42 +1,48 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import type { Project } from "@/db/queries";
 import { LinkRow } from "./ui";
 
 const KINDS = [
   { id: "all", label: "All" },
-  { id: "industry", label: "In use" },
-  { id: "competition", label: "Inter IIT" },
-  { id: "club", label: "Club builds" },
+  { id: "inter-iit", label: "Inter IIT" },
+  { id: "own", label: "Personal and club" },
 ] as const;
 
+/** One project to a band, white and blue in turn: what it is on the left, a picture on the right. */
 export function ProjectList({ projects }: { projects: Project[] }) {
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("all");
-  const shown = projects.filter((p) => kind === "all" || p.kind === kind);
+  const shown = projects.filter((p) => kind === "all" || (p.kind === "competition") === (kind === "inter-iit"));
   return (
     <>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+      <div className="shell flex flex-wrap items-center gap-2 pb-10" role="group" aria-label="Show">
         {KINDS.map((k) => (
           <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}
-            className="min-h-11 rounded-sm border border-line px-4 text-muted transition-colors hover:text-ink aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:font-semibold aria-pressed:text-ink">
+            className="min-h-11 rounded-full border border-ink/30 px-5 font-medium transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
             {k.label}
           </button>
         ))}
+        <p className="ml-2 text-muted" role="status">{shown.length} projects</p>
       </div>
-      <p className="sr-only" role="status">{shown.length} projects shown</p>
-      <ul className="mt-10 border-t border-line">
-        {shown.map((p) => (
-          <li key={p.slug} className="grid gap-x-12 gap-y-3 border-b border-line py-8 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_1.4fr_0.7fr]">
-            <div>
-              <h2 className="text-heading">{p.title}</h2>
-              <p className="mt-1 text-muted">{p.context}, {p.year}</p>
+      <ul>
+        {shown.map((p, i) => (
+          <li key={p.slug} className="project">
+            <div className="shell grid items-center gap-x-16 gap-y-8 py-14 lg:grid-cols-[1fr_1.05fr] lg:py-20">
+              <div>
+                <h2 className="display text-title">{p.title}</h2>
+                <p className="mt-3 font-medium">{p.context}, {p.year}</p>
+                <p className="mt-5 max-w-[54ch] text-lead">{p.summary}</p>
+                {p.outcome && <p className="mt-4 max-w-[54ch] font-semibold">{p.outcome}</p>}
+                <div className="mt-5"><LinkRow links={p.links} subject={p.title} /></div>
+              </div>
+              {p.photo && (
+                <div className="project-picture">
+                  <Image src={p.photo} alt={p.photoAlt ?? ""} fill sizes="(min-width: 98rem) 42rem, (min-width: 64rem) 45vw, 90vw" loading={i < 2 ? "eager" : "lazy"} className="object-cover" />
+                </div>
+              )}
             </div>
-            <div className="max-w-[60ch]">
-              <p>{p.summary}</p>
-              {p.outcome && <p className="mt-3 text-deep">{p.outcome}</p>}
-            </div>
-            <div className="md:col-start-2 lg:col-start-3 lg:justify-self-end"><LinkRow links={p.links} subject={p.title} /></div>
           </li>
         ))}
       </ul>
