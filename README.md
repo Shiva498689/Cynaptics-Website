@@ -161,6 +161,30 @@ After changing the tables in `db/schema.ts`, run `npm run db:generate` and then 
 
 ## 7. Deploy on Vercel
 
+### How updates go live
+
+This repository is connected to Vercel, so there is nothing to run by hand:
+
+| What you do | What happens |
+|---|---|
+| Push to `main` | Vercel builds it and updates https://cynaptics-website-phi.vercel.app |
+| Push to another branch, or open a pull request | Vercel builds a separate preview with its own link. The live site doesn't change |
+| The build fails | The live site stays on the last working version. The reason is in the deployment's build log on Vercel |
+
+For anything bigger than a typo, work on a branch, look at its preview, then merge it into `main`:
+
+```bash
+git switch -c my-change
+npm run typecheck && npm run build
+git add -A
+git commit -m "Say what changed"
+git push -u origin my-change
+```
+
+To undo a bad update, open the project on Vercel, choose the last good deployment under **Deployments** and pick **Instant Rollback**. Then fix or revert the commit on `main`.
+
+The two parts below are for setting up a new Vercel project from this repository.
+
 ### Only the public pages
 
 No database is needed. Without `DATABASE_URL` the site shows the content of `db/content.ts`, and sign-in stays closed.
@@ -181,7 +205,7 @@ No database is needed. Without `DATABASE_URL` the site shows the content of `db/
    ```
    https://<site address>/api/auth/callback/google
    ```
-4. In Vercel, also set `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS`, then deploy again.
+4. In Vercel, also set `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS`, then redeploy from **Deployments**. New variables only reach new deployments.
 
 Run `db:migrate` against that database again whenever a new file appears in `db/migrations`.
 
