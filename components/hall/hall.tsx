@@ -70,9 +70,9 @@ export async function Hall({ design }: { design: keyof typeof DESIGNS }) {
                 {g.items.map((a) => (
                   <li key={a.slug}>
                     <div className="hall-exhibit">
-                      {a.photo && <Image src={a.photo} alt={a.photoAlt ?? ""} width={1200} height={900} sizes="(min-width: 64rem) 45vw, 90vw" className="hall-photo" />}
+                      {a.photo && <Image src={a.photo} alt={a.photoAlt ?? ""} width={1200} height={900} quality={90} sizes="(min-width: 64rem) 45vw, 90vw" className="hall-photo" />}
                       <span className="hall-spot">
-                        <Image className="hall-cup" src={cupSrc(design, "wide", a.slug)} alt="" width={720} height={1000} sizes="18rem" />
+                        <Image className="hall-cup" src={cupSrc(design, "wide", a.slug)} alt="" width={720} height={1000} quality={90} sizes="18rem" />
                       </span>
                     </div>
                     <div><TrophyText item={a} /></div>

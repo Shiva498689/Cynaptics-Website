@@ -206,7 +206,7 @@ export function Cabinet({ items: all, shelf: { shape, places }, name }: { items:
         <div ref={room} role="dialog" aria-labelledby="trophy-title" tabIndex={-1} className="hall-room dark" data-phase={phase}>
           <div className="shell hall-open">
             <div className="hall-exhibit">
-              {item.photo && <Image key={item.slug} src={item.photo} alt={item.photoAlt ?? ""} width={1200} height={900} sizes="(min-width: 64rem) 40vw, 80vw" loading="eager" className="hall-photo" />}
+              {item.photo && <Image key={item.slug} src={item.photo} alt={item.photoAlt ?? ""} width={1200} height={900} quality={90} sizes="(min-width: 64rem) 40vw, 80vw" loading="eager" className="hall-photo" />}
               <span className="hall-spot">
                 <picture>
                   <source media={UPRIGHT} srcSet={cupSrc(name, "tall", item.slug)} />

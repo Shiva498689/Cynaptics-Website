@@ -39,7 +39,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
               </div>
               {p.photo && (
                 <div className="project-picture">
-                  <Image src={p.photo} alt={p.photoAlt ?? ""} fill sizes="(min-width: 98rem) 42rem, (min-width: 64rem) 45vw, 90vw" loading={i < 2 ? "eager" : "lazy"} className="object-cover" />
+                  <Image src={p.photo} alt={p.photoAlt ?? ""} fill quality={90} sizes="(min-width: 98rem) 42rem, (min-width: 64rem) 45vw, 90vw" loading={i < 2 ? "eager" : "lazy"} className="object-cover" />
                 </div>
               )}
             </div>

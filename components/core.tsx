@@ -9,7 +9,7 @@ export function MemberCard({ member: m }: { member: Member }) {
     <>
       <div className="relative aspect-square bg-panel">
         {m.photo ? (
-          <Image src={m.photo} alt="" fill sizes="(min-width: 1024px) 20rem, 48vw" className="object-cover" />
+          <Image src={m.photo} alt="" fill quality={90} sizes="(min-width: 1024px) 20rem, 48vw" className="object-cover" />
         ) : (
           // Holds the place until a photo is added.
           <svg viewBox="0 0 80 80" className="absolute inset-0 size-full text-ink" fill="currentColor" aria-hidden="true">

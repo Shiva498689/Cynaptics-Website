@@ -128,7 +128,7 @@ function PixelPhoto({ photo, playing, paused, delay }: { photo: Photo; playing: 
   }, [playing, paused, delay, photo.src, photo.position]);
   return (
     <div className="tour-image">
-      <Image ref={image} src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 32vw, 52vw" loading="eager" className="object-cover" style={{ objectPosition: photo.position }} />
+      <Image ref={image} src={photo.src} alt={photo.alt} fill quality={90} sizes="(min-width: 1024px) 32vw, 52vw" loading="eager" className="object-cover" style={{ objectPosition: photo.position }} />
       <canvas ref={canvas} aria-hidden="true" />
     </div>
   );
