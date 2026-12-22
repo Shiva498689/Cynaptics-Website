@@ -11,9 +11,6 @@ const AUTO = 30;
 
 /* The home page opens as one pinned shot, measured in beats of scroll from 0 to END. */
 
-/** Height of the title bar, which lies over the top of the stage. */
-const HEADER = 73;
-
 /** Width of the logo for its height. */
 const LOGO = 1642 / 1300;
 
@@ -127,7 +124,6 @@ export function Story({ stops }: { stops: TourStop[] }) {
     const ctx = canvas.getContext("2d", { alpha: false })!;
     const scenes = all("scene");
     const logs = [session, ...scenes].map((el) => [...el.querySelectorAll<HTMLElement>('[data-el="row"]')]);
-    const page = document.documentElement;
 
     let layout: Layout;
     let H = 0;
@@ -148,7 +144,9 @@ export function Story({ stops }: { stops: TourStop[] }) {
       el.style.visibility = alpha > 0 ? "visible" : "hidden";
       if (rise) el.style.transform = `translate3d(0,${(rise * (1 - alpha)).toFixed(2)}px,0)`;
     };
-    const target = () => clamp((window.scrollY - root.offsetTop) / (root.offsetHeight - H)) * END;
+    // The page position at which the stage pins, right under the title bar.
+    const start = () => root.offsetTop - parseFloat(getComputedStyle(stage).top);
+    const target = () => clamp((window.scrollY - start()) / (root.offsetHeight - H)) * END;
 
     const measure = () => {
       const W = stage.clientWidth;
@@ -160,8 +158,8 @@ export function Story({ stops }: { stops: TourStop[] }) {
       const margin = small ? Math.max(28, W * 0.06) : Math.min(104, W * 0.06);
 
       // Every part of the session starts from the same point.
-      const start = small ? 44 : (H - Math.max(...[session, ...scenes].map((el) => el.offsetHeight))) / 2;
-      for (const el of [session, ...scenes]) place(el, { left: margin, top: start });
+      const first = small ? 44 : (H - Math.max(...[session, ...scenes].map((el) => el.offsetHeight))) / 2;
+      for (const el of [session, ...scenes]) place(el, { left: margin, top: first });
 
       // Loading.
       const figure = small ? 56 : Math.min(W * 0.15, H * 0.26);
@@ -177,10 +175,13 @@ export function Story({ stops }: { stops: TourStop[] }) {
       // Its squares are whole screen pixels wide, so that all of them come out equal.
       const whole = (v: number) => Math.floor(v * density) / density;
       const [long, short] = WORD_W;
-      const unit = whole(Math.min((W - (small ? 64 : W * 0.26)) / long, H * 0.036));
-      const centre = { unit, x: [whole((W - long * unit) / 2), whole((W - short * unit) / 2)], y: whole(H / 2 - (WORD_H * unit) / 2 - (small ? 24 : 10)) };
-      place(above, { bottom: H - centre.y + (small ? 26 : 42) });
-      place(below, { top: centre.y + WORD_H * unit + (small ? 28 : 42) });
+      // On short screens it is a little smaller and higher, clear of the buttons below.
+      const low = !small && H < 640;
+      const apart = small ? 28 : low ? 30 : 42;
+      const unit = whole(Math.min((W - (small ? 64 : W * 0.26)) / long, H * (low ? 0.033 : 0.036)));
+      const centre = { unit, x: [whole((W - long * unit) / 2), whole((W - short * unit) / 2)], y: whole(H / 2 - (WORD_H * unit) / 2 - (small ? 24 : low ? 16 : 10)) };
+      place(above, { bottom: H - centre.y + (small ? 26 : apart) });
+      place(below, { top: centre.y + WORD_H * unit + apart });
 
       // The logo and the name side by side, as tall as each other.
       const from = small ? margin : W * 0.44;
@@ -190,7 +191,7 @@ export function Story({ stops }: { stops: TourStop[] }) {
       const block = WORD_H * little;
       line.style.width = `${Math.round(column)}px`;
       const gap = small ? 18 : 34;
-      const top = whole(small ? HEADER + 20 : (H + HEADER) / 2 - (block + gap + line.offsetHeight) / 2 - 8);
+      const top = whole(small ? 20 : H / 2 - (block + gap + line.offsetHeight) / 2 - 8);
       mark.style.height = `${block}px`;
       place(mark, { left: margin, top });
       const left = { unit: little, x: Math.round(margin + beside * little), y: top };
@@ -198,7 +199,7 @@ export function Story({ stops }: { stops: TourStop[] }) {
 
       // The window: right of the name, or under it on small screens.
       const w = small ? W - 2 * margin : W * 0.965 - from;
-      const y0 = small ? top + block + gap + line.offsetHeight + 22 : HEADER + 24;
+      const y0 = small ? top + block + gap + line.offsetHeight + 22 : 24;
       const room = H - y0 - (small ? 20 : 40);
       const h = Math.min(room, small ? w * 1.35 : Math.max(w * 0.655, 500));
       place(win, { left: from, top: small ? y0 : y0 + (room - h) / 2, width: w, height: h });
@@ -256,10 +257,6 @@ export function Story({ stops }: { stops: TourStop[] }) {
       const skippable = 1 - span(t, 14.05, 14.25);
       fade(skip, skippable);
 
-      // The title bar arrives with the terminal.
-      page.toggleAttribute("data-intro", t < BEATS.pop[0] + 0.25);
-      const pinned = window.scrollY <= root.offsetTop + root.offsetHeight - H + 2;
-      page.toggleAttribute("data-shot", pinned);
       if (live !== t >= BEATS.pop[1]) setOnScreen((live = t >= BEATS.pop[1]));
     };
 
@@ -293,7 +290,7 @@ export function Story({ stops }: { stops: TourStop[] }) {
       const run = (from: number, to: number, duration: number) => stage.animate([{ opacity: from }, { opacity: to }], { duration, easing: to ? "ease-out" : "ease-in", fill: "forwards" });
       const out = (fading = run(1, 0, 220));
       out.onfinish = () => {
-        window.scrollTo({ top: root.offsetTop + root.offsetHeight - H, behavior: "instant" });
+        window.scrollTo({ top: start() + root.offsetHeight - H, behavior: "instant" });
         beat = target();
         render(beat);
         const back = (fading = run(0, 1, 480));
@@ -314,7 +311,7 @@ export function Story({ stops }: { stops: TourStop[] }) {
       if (roll) return halt();
       setRolling(true);
       const length = root.offsetHeight - H;
-      let y = window.scrollY - root.offsetTop;
+      let y = window.scrollY - start();
       let before = 0;
       let pace = 0;
       const step = (time: number) => {
@@ -323,7 +320,7 @@ export function Story({ stops }: { stops: TourStop[] }) {
         // Gathers speed over the first moment and eases into the stop.
         pace += (1 - pace) * (1 - Math.exp(-dt * 2.5));
         y += (length / AUTO) * pace * Math.min(1, 0.12 + (length - y) / (length * 0.03)) * dt;
-        window.scrollTo({ top: root.offsetTop + Math.min(y, length), behavior: "instant" });
+        window.scrollTo({ top: start() + Math.min(y, length), behavior: "instant" });
         if (y >= length - 0.5) return halt();
         roll = requestAnimationFrame(step);
       };
@@ -367,8 +364,6 @@ export function Story({ stops }: { stops: TourStop[] }) {
       for (const name of OWN) window.removeEventListener(name, takeOver);
       cancelAnimationFrame(roll);
       controls.removeEventListener("focusin", onFocus);
-      page.removeAttribute("data-intro");
-      page.removeAttribute("data-shot");
     };
   }, []);
 
@@ -379,7 +374,7 @@ export function Story({ stops }: { stops: TourStop[] }) {
       <div data-el="stage" className="story-stage">
         <canvas data-el="canvas" aria-hidden="true" className="story-motion absolute inset-0 size-full" />
 
-        <div data-el="corners" className="story-motion story-corners label absolute inset-x-[4.5%] top-28 justify-between" aria-hidden="true">
+        <div data-el="corners" className="story-motion story-corners label absolute inset-x-[4.5%] top-10 justify-between" aria-hidden="true">
           <p>Lat 22.5°N · Lon 75.9°E</p>
           <p>IIT Indore</p>
         </div>

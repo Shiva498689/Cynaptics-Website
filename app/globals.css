@@ -77,8 +77,6 @@
 .site-header .button:hover { background: var(--bar); color: var(--color-ink); }
 #mobile-menu a:hover { background: var(--color-ink); color: var(--color-paper); }
 /* The opening shot runs edge to edge, so its title bar does too. */
-/* The home page is blue from the first screen to the core team. */
-:has(.story) > .site-header { --bar: var(--color-blue); border-color: rgb(14 27 58 / 0.25); }
 :has(.story) > .site-header > .shell { max-width: none; }
 
 /* Home page shot. Without scripting, or with reduced motion, only the finished
@@ -98,17 +96,13 @@
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .story { position: relative; height: 1530svh; margin-top: calc(-4.5rem - 1px); }
+  .story { --bar-height: calc(4.5rem + 1px); position: relative; height: 1530svh; }
   .story-motion { display: block; }
   .story-home { inset: auto 0 0; height: 100svh; scroll-margin-top: -4.5rem; pointer-events: none; }
   .story-corners { display: none; }
   @media (min-width: 64rem) { .story-corners { display: flex; } }
-  @media (max-height: 44rem) { .story-corners { top: 5rem; } }
-  /* The title bar waits until loading is over, then lies on the shot itself. */
-  .site-header { transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1); }
-  :is([data-intro], :has(.story:not([data-ready]))) .site-header:not(:has(:focus-visible)) { transform: translateY(-101%); }
-  [data-shot] .site-header { background: transparent; border-color: transparent; }
-  .story-stage { position: sticky; top: 0; display: block; height: 100svh; padding: 0; overflow: hidden; }
+  /* The stage is the space under the title bar, so nothing in the shot can run behind it. */
+  .story-stage { position: sticky; top: var(--bar-height); display: block; height: calc(100svh - var(--bar-height)); padding: 0; overflow: hidden; }
   .story-stage > * { opacity: 0; }
   .story[data-ready] .story-stage > * { opacity: 1; }
   .story-still { visibility: hidden; }

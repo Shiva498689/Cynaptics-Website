@@ -1,6 +1,5 @@
 /* The Hall of Fame: a lit navy cabinet, ray-traced with its trophies in it (scripts/render-shelf.py).
    It takes the whole screen under the title bar; whatever its shape leaves over is the same navy. */
-:has(.hall) > .site-header { --bar: var(--color-blue); border-color: rgb(14 27 58 / 0.25); }
 .hall { --room: calc(100svh - 4.5rem - 1px); display: grid; place-items: center; min-height: var(--room); background: #0b1020; overflow-x: clip; }
 .hall-cabinet { position: relative; isolation: isolate; container-type: inline-size; width: min(100vw, var(--room) * var(--aspect)); aspect-ratio: var(--aspect); }
 /* A panel on the left and the right, in whatever width the cabinet leaves free; none on
