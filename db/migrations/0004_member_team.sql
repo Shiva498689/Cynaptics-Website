@@ -1,0 +1,1 @@
+ALTER TABLE "members" ADD COLUMN "team" text DEFAULT 'core' NOT NULL;

@@ -1,0 +1,144 @@
+/* The Hall of Fame: a lit navy cabinet, ray-traced with its trophies in it (scripts/render-shelf.py).
+   It takes the whole screen under the title bar; whatever its shape leaves over is the same navy. */
+:has(.hall) > .site-header { background: var(--color-blue); border-color: rgb(14 27 58 / 0.25); }
+.hall { --room: calc(100svh - 4.5rem - 1px); display: grid; place-items: center; min-height: var(--room); background: #0b1020; overflow-x: clip; }
+.hall-cabinet { position: relative; isolation: isolate; container-type: inline-size; width: min(100vw, var(--room) * var(--aspect)); aspect-ratio: var(--aspect); }
+/* HALL on the left and FAME on the right, in whatever width the cabinet leaves free; none on
+   screens it fills from side to side. */
+.hall { --side: calc((100vw - var(--room) * 1.8808) / 2); position: relative; }
+.hall-word { position: absolute; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; width: var(--side); color: var(--color-blue); }
+.hall-word ~ .hall-word { left: auto; right: 0; }
+.hall-word svg { width: min(56%, 11svh); }
+@media (max-aspect-ratio: 1/1) { .hall-word { display: none; } }
+
+.hall-shelf { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+/* Rendered apart but in the same light, so only its trophy differs; soft edges hide the join.
+   It changes only while the trophy that moves covers the one in the picture. */
+.hall-gap { position: absolute; left: var(--gx); top: var(--gy); width: var(--gw); height: var(--gh); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.hall-gap[data-phase="out"] { animation: hall-in 110ms 410ms both; }
+.hall-gap[data-phase="back"] { opacity: 0; transition: opacity 130ms 930ms; }
+.hall-cabinet button { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); }
+.hall-cabinet button:focus-visible { outline: 2px solid #ffffff; outline-offset: -3px; border-radius: 4px; }
+.hall-stand { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); height: var(--sh); pointer-events: none; }
+/* The label on the front edge of the board, under its trophy. */
+.hall-plate { position: absolute; inset: var(--edge) 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #ffffff; line-height: 1.12; }
+.hall-plate strong { font: 700 clamp(0.625rem, 1cqw, 1.25rem)/1.1 var(--font-mono); letter-spacing: -0.06em; white-space: nowrap; }
+.hall-plate > span { font-size: clamp(0.5625rem, 0.8cqw, 1rem); color: #c9d3ea; white-space: nowrap; }
+[data-large] .hall-plate strong { font-size: clamp(0.6875rem, 1.12cqw, 1.5rem); }
+
+/* One pair of glass doors across the whole front, hinged at the sides and meeting in the middle. */
+.hall-doors { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: 2; pointer-events: none; perspective: 2200px; }
+.hall-doors i { position: absolute; inset: 0 50% 0 0; border: 1px solid rgb(255 255 255 / 0.13); background: linear-gradient(112deg, transparent 22%, rgb(255 255 255 / 0.075) 22.2%, rgb(255 255 255 / 0.03) 41%, transparent 41.2%, transparent 47%, rgb(255 255 255 / 0.05) 47.2%, transparent 54%); transform-origin: 0 50%; transition: transform 820ms cubic-bezier(0.5, 0, 0.2, 1); }
+.hall-doors i + i { inset: 0 0 0 50%; transform-origin: 100% 50%; }
+/* Brass hinges. */
+.hall-doors i::before, .hall-doors i::after { content: ""; position: absolute; left: 0; top: 9%; width: max(5px, 0.5cqw); height: max(14px, 1.9cqw); border-radius: 0 2px 2px 0; background: linear-gradient(#f0cd80, #a87a2c 55%, #6d4a12); box-shadow: 1px 2px 4px rgb(0 0 0 / 0.5); }
+.hall-doors i::after { top: auto; bottom: 9%; }
+.hall-doors i + i::before, .hall-doors i + i::after { left: auto; right: 0; border-radius: 2px 0 0 2px; }
+[data-open] .hall-doors i { transform: rotateY(-108deg); }
+[data-open] .hall-doors i + i { transform: rotateY(108deg); }
+
+/* A trophy outside the cabinet, and the shadow where its foot meets the ground. */
+.hall-spot { position: relative; display: block; }
+.hall-spot::after { content: ""; position: absolute; left: 50%; bottom: 11px; height: 10px; border-radius: 50%; filter: blur(5px); transform: translateX(-50%); }
+.hall-cup { position: relative; z-index: 1; display: block; max-width: none; margin: 0 auto; transform-origin: 50% 96.2%; user-select: none; }
+
+/* Pointing at a trophy shows what it is for. */
+.hall-preview { position: absolute; bottom: 0; z-index: 5; width: 18rem; border-radius: 10px; overflow: hidden; background: #ffffff; color: #0e1b3a; text-align: left; font-size: 0.9375rem; line-height: 1.45; opacity: 0; visibility: hidden; pointer-events: none; box-shadow: 0 18px 44px -12px rgb(3 8 22 / 0.8); transition: opacity 160ms, visibility 160ms; }
+[data-high]:not([data-large]) .hall-preview { top: 4%; bottom: auto; }
+[data-large] .hall-preview { bottom: 24%; }
+[data-side="right"] .hall-preview { left: 84%; }
+[data-side="left"] .hall-preview { right: 84%; }
+.hall-preview > span { display: block; padding: 0.85rem 1rem 1rem; }
+.hall-preview strong, .hall-preview em { display: block; }
+.hall-preview strong { font-size: 1.0625rem; }
+.hall-preview span span { margin-top: 0.25rem; color: #475372; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.hall-preview em { margin-top: 0.6rem; font-style: normal; font-weight: 600; }
+@media (hover: hover) and (min-width: 64rem) {
+  [data-trophy]:is(:hover, :focus-visible) .hall-preview { opacity: 1; visibility: visible; transition-delay: 90ms; }
+}
+[data-open] .hall-preview { display: none; }
+
+/* A trophy and its picture: it stands in front, over one edge. */
+.hall-exhibit { position: relative; padding-left: 25%; }
+.hall-exhibit .hall-spot { position: absolute; left: 0; bottom: -1.5rem; width: 40%; }
+.hall-exhibit .hall-cup { width: 100%; height: auto; }
+.hall-exhibit .hall-spot::after { bottom: 1.5%; width: 62%; height: 12px; background: rgb(6 13 32 / 0.6); }
+.hall-photo { background: var(--color-panel); width: 100%; height: auto; border-radius: 10px; object-fit: cover; aspect-ratio: 4 / 3; }
+
+/* The room a trophy is brought out into, under the title bar. */
+.hall-room { position: fixed; inset: calc(4.5rem + 1px) 0 0; z-index: 40; color: var(--color-ink); overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.hall-room:not([data-phase="open"]) { overflow: hidden; }
+.hall-room::before { content: ""; position: fixed; inset: calc(4.5rem + 1px) 0 0; background: var(--color-paper); }
+.hall-room[data-phase="out"]::before { animation: hall-in 420ms 640ms both; }
+.hall-room[data-phase="back"]::before { animation: hall-in 420ms 260ms reverse both; }
+.hall-room .hall-facts dd { line-height: 1.4; }
+.hall-open { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2.5rem; min-height: 100%; padding-block: 1.75rem; }
+[data-phase="out"] :is(.hall-photo, .hall-story, .hall-actions) { animation: hall-rise 480ms 1000ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+[data-stepped][data-phase="open"] .hall-photo { animation: hall-in 300ms both; }
+.hall-room[data-phase="back"] :is(.hall-photo, .hall-story, .hall-actions, .hall-spot::after) { opacity: 0; transition: opacity 200ms; }
+.hall-room:not([data-phase="open"]) .hall-spot::after { opacity: 0; }
+.hall-room h2 { font-size: clamp(2rem, 1.4rem + 1.3vw, 2.6rem); }
+.hall-room .text-lead { font-size: 1.125rem; line-height: 1.5; margin-top: 1rem; }
+.hall-room .hall-facts { gap: 0.7rem; margin-top: 1rem; padding-top: 1rem; font-size: 1rem; }
+.hall-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.hall-actions p { display: flex; gap: 0.5rem; }
+.hall-actions p button { min-height: 3rem; padding-inline: 1rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-blue); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.hall-return { background: #ffffff; color: #0e1b3a; }
+.hall-occasion { color: var(--color-muted); }
+.hall-placing { margin-top: 0.4rem; font-size: var(--text-heading); font-weight: 500; line-height: 1.25; }
+.dark .hall-placing { color: var(--color-blue); }
+.hall-facts { display: grid; gap: 0.9rem; max-width: 60ch; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+.hall-facts dt { font-weight: 600; }
+.hall-facts dd { color: var(--color-muted); line-height: 1.5; }
+
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .hall-open { padding-block: 1rem; }
+  .hall-room h2 { font-size: 2rem; margin-top: 0; }
+  .hall-room .hall-placing { margin-top: 0.1rem; font-size: 1.25rem; }
+  .hall-room .text-lead { margin-top: 0.6rem; font-size: 1.0625rem; line-height: 1.45; }
+  .hall-room .hall-facts { gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; font-size: 0.9375rem; }
+}
+
+/* Below the cabinet: a row for each, changing sides. */
+.hall-rows { margin-top: 1rem; }
+.hall-rows > li { display: grid; gap: 2.75rem; padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+.hall-rows > li + li { border-top: 1px solid var(--color-line); }
+@media (min-width: 64rem) {
+  .hall-open { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.75rem clamp(2.5rem, 4.5vw, 5rem); align-items: center; }
+  .hall-open .hall-exhibit { width: min(100%, calc((100svh - 14.5rem) * 1.6)); margin-inline: auto; }
+  .hall-actions { grid-column: 1 / -1; }
+  .hall-rows > li { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 5rem; align-items: center; }
+  .hall-rows > li:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .hall-rows > li:nth-child(even) .hall-exhibit { order: 2; padding: 0 25% 0 0; }
+  .hall-rows > li:nth-child(even) .hall-spot { left: auto; right: 0; }
+}
+@media (max-width: 63.99rem) {
+  .hall-open { align-content: start; }
+  .hall-actions { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * clamp(1.25rem, 6vw, 6.5rem)); margin-bottom: -1.75rem; padding: 0.75rem clamp(1.25rem, 6vw, 6.5rem); background: var(--color-paper); border-top: 1px solid var(--color-line); }
+}
+/* Upright screens: the two large trophies side by side, and the three shelves under them. */
+@media (max-aspect-ratio: 1/1) {
+  .hall-cabinet { width: min(100vw, var(--room) * var(--tall-aspect)); aspect-ratio: var(--tall-aspect); }
+  .hall-cabinet button, .hall-doors { left: var(--tall-x); top: var(--tall-y); width: var(--tall-w); height: var(--tall-h); }
+  .hall-gap { left: var(--tall-gx); top: var(--tall-gy); width: var(--tall-gw); height: var(--tall-gh); }
+  .hall-stand { left: var(--tall-sx); top: var(--tall-sy); width: var(--tall-sw); height: var(--tall-sh); }
+  .hall-plate { top: var(--tall-edge); }
+  .hall-plate strong, [data-large] .hall-plate strong { font-size: clamp(0.5625rem, 2.5cqw, 1.25rem); }
+  .hall-plate > span { font-size: clamp(0.53rem, 2.4cqw, 1rem); }
+}
+@media (max-width: 47.99rem) {
+  .hall .shell { padding-inline: 1rem; }
+  /* No room for its year between two others; it is on the trophy's own page. */
+  [data-meet]:not([data-large]) .hall-plate strong span { display: none; }
+  .hall-actions { flex-wrap: nowrap; margin-inline: -1rem; padding-inline: 1rem; }
+  .hall-actions p { gap: 0; }
+  .hall-actions button { font-size: 0.875rem; white-space: nowrap; }
+  .hall-actions p button { padding-inline: 0.5rem; }
+  .hall-return { padding-inline: 1rem; }
+}
+@keyframes hall-in { from { opacity: 0; } }
+@keyframes hall-rise { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) {
+  .hall-preview, .hall-doors i { transition: none; }
+  .hall-gap, .hall-room::before, .hall-room * { animation: none !important; }
+}

@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.node_modules_broken/
+
+# Builds
+.next/
+out/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+
+# Secrets: keys, database address, admin emails
+.env*
+!.env.example
+*.pem
+
+# Local database
+.data/
+
+# Kept on this computer only: the old site, unused pictures, notes, saved pages, editor and agent files
+.archive-vite/
+.unused-assets/
+Cynaptics_Hall_of_Fame.md
+*_files/
+.claude/
+.vscode/
+.idea/
+
+# System and logs
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
