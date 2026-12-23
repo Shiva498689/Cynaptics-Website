@@ -1,0 +1,5 @@
+"""Addresses baked in at build time (sdk/build.py). CYNAPTICS_URL, CYNAPTICS_SITE override them."""
+URL = ""
+SITE = "https://cynaptics-website-phi.vercel.app"
+SUPABASE_URL = "https://cexrhtxpbhvngkcwidon.supabase.co"
+SUPABASE_KEY = "sb_publishable_qttNkqdHPId7o9HB0e9sew_7fJ6sGug"

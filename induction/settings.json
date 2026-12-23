@@ -1,0 +1,18 @@
+{
+  "origins": ["https://cynaptics-website-phi.vercel.app", "http://localhost:5173"],
+  "supabase_url": "https://cexrhtxpbhvngkcwidon.supabase.co",
+  "images": "",
+  "truth": "",
+  "labels": [],
+  "device": "auto",
+  "start": 1798050600,
+  "end": 1801074600,
+  "registration_open": false,
+  "owner_email": "ee250002069@iiti.ac.in",
+  "admin_emails": [
+    "mc240041040@iiti.ac.in",
+    "cse240001015@iiti.ac.in",
+    "me240003014@iiti.ac.in",
+    "mc240041031@iiti.ac.in"
+  ]
+}
