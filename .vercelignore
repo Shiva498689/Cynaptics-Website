@@ -13,3 +13,6 @@ dist
 Cynaptics_Hall_of_Fame.md
 *_files
 *.log
+
+# The induction evaluation server runs on the GPU VM, not on Vercel
+induction
