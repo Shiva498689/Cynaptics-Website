@@ -143,7 +143,8 @@ def make_api(jobs, launch, work_root: Path, saved=lambda: None, refresh=lambda: 
     """jobs: where job progress lives; launch(job): start its evaluation; saved(): called after
     an upload piece is written; refresh(): called before upload pieces are read back."""
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    api.add_middleware(CORSMiddleware, allow_origins=config["origins"], allow_methods=["GET", "POST"],
+    api.add_middleware(CORSMiddleware, allow_origins=config["origins"],
+                       allow_origin_regex=config.get("origin_regex") or None, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"])
     root = "/api/v1"
 

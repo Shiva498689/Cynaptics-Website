@@ -17,7 +17,7 @@ const HEADS: Record<Tab, [string, string, string]> = {
   submit: ["cynaptics submit submission.zip", "Submit", "Upload one ZIP with your predictor and trained weights. Your email and username are all we need."],
   guide: ["cynaptics guide", "Guide", "Everything you need to train, package and submit a model."],
   results: ["cynaptics whoami", "My results", "Your attempts, and the report of the run you just made."],
-  admin: ["cynaptics console", "Console", "For the organisers."],
+  admin: ["cynaptics console", "Console", "For the organisers. Sign in with your admin email and the console key."],
 };
 const tabOf = (hash: string): Tab => {
   const t = hash.replace(/^#/, "");
@@ -96,7 +96,7 @@ export function Portal() {
           </div>
           <nav aria-label="Induction" className="mt-9 overflow-x-auto">
             <ul className="flex sm:gap-1">
-              {([...Object.keys(TABS), ...(tab === "admin" ? ["admin"] : [])] as Tab[]).map((id) => (
+              {([...Object.keys(TABS), "admin"] as Tab[]).map((id) => (
                 <li key={id} className="flex">
                   <a href={`#${id}`} aria-current={tab === id ? "page" : undefined} className="ind-tab">
                     {id === "admin" ? "Console" : TABS[id]}
@@ -456,7 +456,7 @@ function Guide() {
         <section id="cli">
           <div className="prose"><h2>Use the terminal</h2><p>Everything on this page also works from the command line: set your email and username, get the starter kit, check, submit and watch the run, and see the leaderboard.</p></div>
           <Terminal title="cynaptics — terminal" className="mt-6 max-w-xl">
-            <pre className="ind-log">{`pip install ${typeof window === "undefined" ? "" : location.origin}/induction/cynaptics-0.1.0-py3-none-any.whl
+            <pre className="ind-log">{`pip install https://cynaptics-website-phi.vercel.app/induction/cynaptics-0.1.0-py3-none-any.whl
 cynaptics login
 cynaptics init
 cynaptics submit ./cynaptics-starter/submission

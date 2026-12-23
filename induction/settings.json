@@ -1,5 +1,8 @@
 {
-  "origins": ["https://cynaptics-website-phi.vercel.app", "http://localhost:5173"],
+  "origins": [
+    "https://cynaptics-website-phi.vercel.app",
+    "http://localhost:5173"
+  ],
   "supabase_url": "https://cexrhtxpbhvngkcwidon.supabase.co",
   "images": "",
   "truth": "",
