@@ -17,7 +17,8 @@ export const sql = (store.sql ??= connect(url));
 export const db = drizzle(sql, { schema });
 
 function connect(url: string) {
-  const client = postgres(url, { max: 1, prepare, idle_timeout: 20 });
+  // A database that can't be reached fails in seconds, not after a 30-second wait per query.
+  const client = postgres(url, { max: 1, prepare, idle_timeout: 20, connect_timeout: 8 });
   // Drizzle sends everything through `unsafe`, with `prepare` forced off.
   const unsafe = client.unsafe.bind(client);
   client.unsafe = ((query, params, options) => unsafe(query, params, { ...options, prepare })) as typeof client.unsafe;
